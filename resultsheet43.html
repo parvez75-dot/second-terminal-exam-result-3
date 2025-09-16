@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ananda Multimedia School - Result Portal (Class-wise)</title>
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: url('https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+    background-size:cover;
+    color:#fff;
+}
+.overlay{
+    background: rgba(0,0,0,0.6);
+    min-height:100vh;
+    padding:28px;
+}
+h1,h2{text-align:center;margin:0 0 8px;}
+h2{margin-bottom:18px;color:#FFCE00;}
+input, select, button { padding:6px; margin:4px; border-radius:6px; border:none; font-size:0.9rem; }
+button{ cursor:pointer; font-weight:700; transition:0.18s; }
+button:hover{ transform:scale(1.03); }
+
+.cards-container{ display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:22px; }
+.card{ padding:16px; border-radius:12px; font-weight:700; color:#000; cursor:pointer; transition:transform .18s, box-shadow .18s; text-align:center; }
+.card:hover{ transform:scale(1.04); box-shadow:0 8px 20px rgba(0,0,0,0.25); }
+.card-play{ background:#FFB347; }
+.card-nursery{ background:#FFD700; }
+.card-1{ background:#FFADAD; } .card-2{ background:#FFD6A5; } .card-3{ background:#FDFFB6; } .card-4{ background:#CAFFBF; }
+.card-5{ background:#9BF6FF; } .card-6{ background:#A0C4FF; } .card-7{ background:#BDB2FF; } .card-8{ background:#FFC6FF; }
+.card-9{ background:#FFFFFC; color:#000; } .card-10{ background:#FF9CEE; }
+.hidden{ display:none; }
+.flex-row{ display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+.flex-col{ flex:1; min-width:140px; }
+table{ width:100%; border-collapse:collapse; margin-top:12px; background:#fff; color:#000; border-radius:10px; overflow:hidden; }
+table th, table td{ border:1px solid #cfcfcf; padding:6px; text-align:center; font-size:0.9rem; }
+table th{ background:#f4f4f4; font-weight:700; }
+.grade, .gpa{ font-weight:700; }
+.tools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+
+/* Button Colors */
+.tools button.add-subject{ background:#007BFF; color:#fff; } /* Blue */
+.tools button.remove-subject{ background:#DC3545; color:#fff; } /* Red */
+.tools button.generate{ background:#28A745; color:#fff; } /* Green */
+.tools button.print{ background:#FF8C00; color:#fff; } /* Orange */
+.tools button.save{ background:#6f42c1; color:#fff; } /* Purple */
+.tools button.save-add{ background:#20c997; color:#fff; } /* Teal */
+.tools button.new-blank{ background:#FF69B4; color:#fff; } /* Pink */
+.tools button.back-welcome{ background:#6c757d; color:#fff; } /* Gray */
+.tools button:hover{ transform:scale(1.05); }
+
+#marksheet h2{ color:#FFCE00; }
+.signatures{ display:flex; justify-content:space-between; margin-top:40px; }
+.signatures div{ width:30%; text-align:center; }
+.small-note{ font-size:0.9rem; opacity:0.95; margin-top:6px; }
+.class-badge { display:inline-block; padding:6px 10px; border-radius:8px; background:#fff; color:#000; font-weight:700; margin-left:8px; }
+#savedResultsList button.edit-btn{ background:#28A745; color:#fff; margin-right:4px; }
+#savedResultsList button.delete-btn{ background:#DC3545; color:#fff; margin-left:4px; }
+#savedResultsList button:hover{ transform:scale(1.05); }
+
+/* Print View সুন্দরভাবে সাজানো */
+@media print{
+    body{ background:#fff; color:#000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body *{ visibility:hidden; }
+    #marksheet, #marksheet *{ visibility:visible; }
+    #marksheet{
+        position: absolute;
+        left:0; top:0; width:100%;
+        padding:20px 30px;
+        background:#fff; color:#000;
+        font-size:18px;   /* আগে 14px ছিল, এখন বড় করা হলো */
+        line-height:1.5;
+    }
+    #marksheet h1{ font-size:38px; color:#2E86C1; margin-bottom:6px; text-align:center; }
+    #marksheet h2{ font-size:24px; color:#117A65; margin-bottom:18px; text-align:center; }
+    #marksheet .student-info{ margin-bottom:16px; font-size:18px; }
+    #marksheet .student-info span{ display:inline-block; min-width:140px; font-weight:600; }
+
+    #marksheet table{ width:100%; border:1px solid #2E86C1; border-collapse:collapse; margin-top:14px; }
+    #marksheet table th{ background:#AED6F1; border:1px solid #2E86C1; font-weight:700; padding:10px; text-align:center; font-size:16px; }
+    #marksheet table td{ border:1px solid #2E86C1; padding:8px; text-align:center; font-size:15px; }
+
+    #marksheet .summary{ margin-top:14px; font-weight:600; font-size:17px; }
+    #marksheet .merit{ margin-top:8px; font-weight:700; font-size:17px; color:#C0392B; }
+
+    #marksheet .signatures{ margin-top:60px; display:flex; justify-content:space-between; }
+    #marksheet .signatures div{ width:30%; text-align:center; border-top:1px solid #000; padding-top:8px; font-weight:700; font-size:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Welcome -->
+<div class="overlay" id="welcomePage">
+    <h1>Welcome To Ananda Multimedia School</h1>
+    <h2>Second Terminal Exam Result 2025</h2>
+
+    <div>
+        <input type="number" id="rollWelcome" placeholder="Enter Roll Number" min="1">
+        <select id="classSelectWelcome">
+            <option value="">Select Class</option>
+            <option value="Play">Play</option>
+            <option value="Nursery">Nursery</option>
+            <option value="1">Class 1</option>
+            <option value="2">Class 2</option>
+            <option value="3">Class 3</option>
+            <option value="4">Class 4</option>
+            <option value="5">Class 5</option>
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+        </select>
+        <button onclick="proceedToMarksheet()">View Result</button>
+        <button onclick="fetchStudentResult()">Search by Roll (in selected class)</button>
+    </div>
+
+    <div style="margin-top:10px; color:#fff;" class="small-note">
+        অথবা নিচের কার্ডে ক্লিক করো — তখন সরাসরি সেই ক্লাসের জন্য রেজাল্ট ভিউ/এড পেজ খুলবে।
+    </div>
+
+    <div class="cards-container" id="cardsContainerWelcome">
+        <div class="card card-play" onclick="proceedToMarksheet('Play')">Play Result</div>
+        <div class="card card-nursery" onclick="proceedToMarksheet('Nursery')">Nursery Result</div>
+        <div class="card card-1" onclick="proceedToMarksheet(1)">Class 1 Result</div>
+        <div class="card card-2" onclick="proceedToMarksheet(2)">Class 2 Result</div>
+        <div class="card card-3" onclick="proceedToMarksheet(3)">Class 3 Result</div>
+        <div class="card card-4" onclick="proceedToMarksheet(4)">Class 4 Result</div>
+        <div class="card card-5" onclick="proceedToMarksheet(5)">Class 5 Result</div>
+        <div class="card card-6" onclick="proceedToMarksheet(6)">Class 6 Result</div>
+        <div class="card card-7" onclick="proceedToMarksheet(7)">Class 7 Result</div>
+        <div class="card card-8" onclick="proceedToMarksheet(8)">Class 8 Result</div>
+        <div class="card card-9" onclick="proceedToMarksheet(9)">Class 9 Result</div>
+        <div class="card card-10" onclick="proceedToMarksheet(10)">Class 10 Result</div>
+    </div>
+</div>
+
+<!-- Marksheet Page -->
+<div class="overlay hidden" id="marksheetPage">
+    <h1>Student Result Input <span id="classBadge" class="class-badge hidden"></span></h1>
+
+    <div class="flex-row">
+        <div class="flex-col"><input type="text" id="studentName" placeholder="Student Name"></div>
+        <div class="flex-col"><input type="number" id="roll" placeholder="Roll"></div>
+    </div>
+    <div class="flex-row">
+        <div class="flex-col"><input type="text" id="fatherName" placeholder="Father Name"></div>
+        <div class="flex-col"><input type="text" id="motherName" placeholder="Mother Name"></div>
+    </div>
+
+    <div style="margin-top:6px;">
+        <label><b>Class:</b></label>
+        <select id="studentClass" onchange="onStudentClassChange()">
+            <option value="">Select Class</option>
+            <option value="Play">Play</option>
+            <option value="Nursery">Nursery</option>
+            <option value="1">Class 1</option>
+            <option value="2">Class 2</option>
+            <option value="3">Class 3</option>
+            <option value="4">Class 4</option>
+            <option value="5">Class 5</option>
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10">Class 10</option>
+        </select>
+        <label style="margin-left:12px;"><b>Stream:</b></label>
+        <select id="stream" onchange="updateSubjects()">
+            <option value="">Select Stream</option>
+            <option value="General">General</option>
+            <option value="Science">Science</option>
+            <option value="Arts">Arts</option>
+            <option value="Commerce">Commerce</option>
+        </select>
+    </div>
+
+    <h3 style="margin-top:12px;">Enter Marks (MCQ / CQ / Practical):</h3>
+
+    <table id="marksTable">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>MCQ Obt.</th><th>MCQ Full</th>
+                <th>CQ Obt.</th><th>CQ Full</th>
+                <th>Prac. Obt.</th><th>Prac. Full</th>
+                <th>Total Obt.</th><th>Total Full</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="tools">
+        <button class="add-subject" onclick="handleAddSubject()">Add Subject</button>
+        <button class="remove-subject" onclick="removeLastSubject()">Remove Last Subject</button>
+        <button class="generate" onclick="generateMarksheet()">Generate Marksheet</button>
+        <button class="print" onclick="printMarksheet()">Print</button>
+        <button class="save" onclick="saveStudent(false)">Save</button>
+        <button class="save-add" onclick="saveStudent(true)">Save & Add Another</button>
+        <button class="new-blank" onclick="newBlankForm()">New Blank Form</button>
+        <button class="back-welcome" onclick="backToWelcome()">Back to Welcome Page</button>
+    </div>
+
+    <h3>Saved Student Results</h3>
+    <div id="savedResultsList" class="small-note" style="max-height:200px; overflow-y:auto; background:#222; padding:8px; border-radius:8px;"></div>
+
+    <div id="marksheet"></div>
+</div>
+
+<script>
+// ---------------------- JS START ----------------------
+let selectedClass = null;
+let editIndex = null;
+
+const subjectsByStream = {
+    "General": ["Bangla","English 1st","English 2nd","Math","History","Science"],
+    "Science": ["Bangla","English 1st","English 2nd","Math","Physics","Chemistry","Biology"],
+    "Arts": ["Bangla","English 1st","English 2nd","Math","History","Geography","Religion"],
+    "Commerce": ["Bangla","English 1st","English 2nd","Math","Accounting","Business","Economics"]
+};
+
+let savedResults = [];
+
+function calculateGradeGPAFromPercent(percent, mcqObt=0, mcqFull=0, cqObt=0, cqFull=0, cls=null, subject=""){
+    if(cls==9 || cls==10){
+        if(subject !== "English 1st" && subject !== "English 2nd"){
+            const mcqPercent = mcqFull ? (mcqObt/mcqFull*100) : 0;
+            const cqPercent = cqFull ? (cqObt/cqFull*100) : 0;
+            if(mcqPercent < 33 || cqPercent < 33){
+                return {grade:'F', gpa:0};
+            }
+        }
+    }
+    if(percent >= 80) return {grade:'A+', gpa:5};
+    else if(percent >= 70) return {grade:'A', gpa:4};
+    else if(percent >= 60) return {grade:'A-', gpa:3.5};
+    else if(percent >= 50) return {grade:'B', gpa:3};
+    else if(percent >= 40) return {grade:'C', gpa:2};
+    else if(percent >= 33) return {grade:'D', gpa:1};
+    else return {grade:'F', gpa:0};
+}
+
+function createRow(subject="Subject"){
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+        <td contenteditable="true">${subject}</td>
+        <td><input type="number" class="mcqObt" value="0"></td>
+        <td><input type="number" class="mcqFull" value="30"></td>
+        <td><input type="number" class="cqObt" value="0"></td>
+        <td><input type="number" class="cqFull" value="70"></td>
+        <td><input type="number" class="prcObt" value="0"></td>
+        <td><input type="number" class="prcFull" value="0"></td>
+        <td class="totalObt">0</td>
+        <td class="totalFull">0</td>
+        <td class="grade">-</td>
+    `;
+    const inputs=tr.querySelectorAll("input");
+    inputs.forEach(inp=>inp.addEventListener("input",()=>updateRow(tr)));
+    updateRow(tr);
+    return tr;
+}
+
+function updateRow(tr){
+    let mcqO = +tr.querySelector(".mcqObt").value||0;
+    let mcqF = +tr.querySelector(".mcqFull").value||0;
+    let cqO = +tr.querySelector(".cqObt").value||0;
+    let cqF = +tr.querySelector(".cqFull").value||0;
+    let pO = +tr.querySelector(".prcObt").value||0;
+    let pF = +tr.querySelector(".prcFull").value||0;
+
+    if(mcqO > mcqF) mcqO = mcqF; tr.querySelector(".mcqObt").value = mcqO;
+    if(cqO > cqF) cqO = cqF; tr.querySelector(".cqObt").value = cqO;
+    if(pO > pF) pO = pF; tr.querySelector(".prcObt").value = pO;
+
+    const obt = mcqO + cqO + pO;
+    const full = mcqF + cqF + pF;
+    tr.querySelector(".totalObt").innerText = obt;
+    tr.querySelector(".totalFull").innerText = full;
+
+    let percent = full ? (obt/full*100) : 0;
+    let cls = selectedClass;
+    let subject = tr.cells[0].innerText.trim();
+    let {grade} = calculateGradeGPAFromPercent(percent, mcqO, mcqF, cqO, cqF, cls, subject);
+    tr.querySelector(".grade").innerText = grade;
+}
+
+function updateSubjects(){
+    const stream = document.getElementById("stream").value;
+    const tbody=document.querySelector("#marksTable tbody");
+    tbody.innerHTML="";
+    if(subjectsByStream[stream]){
+        subjectsByStream[stream].forEach(sub=>{
+            tbody.appendChild(createRow(sub));
+        });
+    }
+}
+
+function handleAddSubject(){ document.querySelector("#marksTable tbody").appendChild(createRow()); }
+function removeLastSubject(){
+    const tbody=document.querySelector("#marksTable tbody");
+    if(tbody.lastChild) tbody.removeChild(tbody.lastChild);
+}
+
+function generateMarksheet(){
+    const name=document.getElementById("studentName").value;
+    const roll=document.getElementById("roll").value;
+    const fName=document.getElementById("fatherName").value;
+    const mName=document.getElementById("motherName").value;
+    const cls=selectedClass;
+    const stream=document.getElementById("stream").value;
+
+    const trs=document.querySelectorAll("#marksTable tbody tr");
+    let rowsHTML="";
+    let totalObt=0,totalFull=0;
+    let allGPAs=[];
+    trs.forEach(tr=>{
+        const subject=tr.cells[0].innerText;
+        const mcqO=+tr.querySelector(".mcqObt").value||0;
+        const mcqF=+tr.querySelector(".mcqFull").value||0;
+        const cqO=+tr.querySelector(".cqObt").value||0;
+        const cqF=+tr.querySelector(".cqFull").value||0;
+        const pO=+tr.querySelector(".prcObt").value||0;
+        const pF=+tr.querySelector(".prcFull").value||0;
+        const obt=mcqO+cqO+pO;
+        const full=mcqF+cqF+pF;
+        totalObt+=obt; totalFull+=full;
+        let percent=full?(obt/full*100):0;
+        let {grade,gpa}=calculateGradeGPAFromPercent(percent, mcqO, mcqF, cqO, cqF, cls, subject);
+        allGPAs.push(gpa);
+        rowsHTML+=`<tr><td>${subject}</td><td>${mcqO}</td><td>${mcqF}</td><td>${cqO}</td><td>${cqF}</td><td>${pO}</td><td>${pF}</td><td>${obt}</td><td>${full}</td><td>${grade}</td></tr>`;
+    });
+
+    let overallPercent=totalFull?(totalObt/totalFull*100):0;
+    let {grade,gpa}=calculateGradeGPAFromPercent(overallPercent);
+    let fail=allGPAs.includes(0);
+    let finalGPA=fail?0:(allGPAs.reduce((a,b)=>a+b,0)/allGPAs.length).toFixed(2);
+
+    const marksheetDiv=document.getElementById("marksheet");
+    marksheetDiv.innerHTML=`
+        <h1>Ananda Multimedia School</h1>
+        <h2>Second Terminal Exam Result 2025</h2>
+        <div class="student-info">
+            <p><span>Name:</span> ${name}</p>
+            <p><span>Roll:</span> ${roll}</p>
+            <p><span>Father's Name:</span> ${fName}</p>
+            <p><span>Mother's Name:</span> ${mName}</p>
+            <p><span>Class:</span> ${cls}</p>
+            <p><span>Stream:</span> ${stream}</p>
+        </div>
+        <table>
+            <tr><th>Subject</th><th>MCQ Obt.</th><th>MCQ Full</th><th>CQ Obt.</th><th>CQ Full</th><th>Prac. Obt.</th><th>Prac. Full</th><th>Total Obt.</th><th>Total Full</th><th>Grade</th></tr>
+            ${rowsHTML}
+        </table>
+        <div class="summary">
+            <p>Total Obtained: ${totalObt} / ${totalFull}</p>
+            <p>Percentage: ${overallPercent.toFixed(2)}%</p>
+            <p>Final Grade: ${grade}</p>
+            <p>GPA: ${finalGPA}</p>
+        </div>
+        <div class="signatures">
+            <div>Guardian</div>
+            <div>Class Teacher</div>
+            <div>Headmaster</div>
+        </div>
+    `;
+}
+
+function printMarksheet(){ window.print(); }
+
+function saveStudent(addAnother){
+    const name=document.getElementById("studentName").value;
+    const roll=document.getElementById("roll").value;
+    const fName=document.getElementById("fatherName").value;
+    const mName=document.getElementById("motherName").value;
+    const cls=selectedClass;
+    const stream=document.getElementById("stream").value;
+    if(!name || !roll || !cls){ alert("Please fill all required fields!"); return; }
+    const trs=document.querySelectorAll("#marksTable tbody tr");
+    let subjects=[];
+    trs.forEach(tr=>{
+        const subject=tr.cells[0].innerText;
+        const mcqO=+tr.querySelector(".mcqObt").value||0;
+        const mcqF=+tr.querySelector(".mcqFull").value||0;
+        const cqO=+tr.querySelector(".cqObt").value||0;
+        const cqF=+tr.querySelector(".cqFull").value||0;
+        const pO=+tr.querySelector(".prcObt").value||0;
+        const pF=+tr.querySelector(".prcFull").value||0;
+        subjects.push({subject, mcqO, mcqF, cqO, cqF, pO, pF});
+    });
+    if(editIndex!==null){
+        savedResults[editIndex]={name,roll,fName,mName,cls,stream,subjects};
+        editIndex=null;
+    }else{
+        savedResults.push({name,roll,fName,mName,cls,stream,subjects});
+    }
+    renderSavedResults();
+    if(addAnother){ newBlankForm(); } else{ generateMarksheet(); }
+}
+
+function renderSavedResults(){
+    const list=document.getElementById("savedResultsList");
+    list.innerHTML="";
+    savedResults.forEach((st,i)=>{
+        const div=document.createElement("div");
+        div.innerHTML=`Roll: ${st.roll}, Name: ${st.name}, Class: ${st.cls}
+            <button class="edit-btn" onclick="editStudent(${i})">Edit</button>
+            <button class="delete-btn" onclick="deleteStudent(${i})">Delete</button>`;
+        list.appendChild(div);
+    });
+}
+
+function editStudent(i){
+    const st=savedResults[i];
+    document.getElementById("studentName").value=st.name;
+    document.getElementById("roll").value=st.roll;
+    document.getElementById("fatherName").value=st.fName;
+    document.getElementById("motherName").value=st.mName;
+    document.getElementById("studentClass").value=st.cls;
+    onStudentClassChange();
+    document.getElementById("stream").value=st.stream;
+    updateSubjects();
+    const tbody=document.querySelector("#marksTable tbody");
+    tbody.innerHTML="";
+    st.subjects.forEach(s=>{
+        const tr=createRow(s.subject);
+        tr.querySelector(".mcqObt").value=s.mcqO;
+        tr.querySelector(".mcqFull").value=s.mcqF;
+        tr.querySelector(".cqObt").value=s.cqO;
+        tr.querySelector(".cqFull").value=s.cqF;
+        tr.querySelector(".prcObt").value=s.pO;
+        tr.querySelector(".prcFull").value=s.pF;
+        updateRow(tr);
+        tbody.appendChild(tr);
+    });
+    editIndex=i;
+}
+
+function deleteStudent(i){
+    if(confirm("Delete this student?")){
+        savedResults.splice(i,1);
+        renderSavedResults();
+    }
+}
+
+function newBlankForm(){
+    document.getElementById("studentName").value="";
+    document.getElementById("roll").value="";
+    document.getElementById("fatherName").value="";
+    document.getElementById("motherName").value="";
+    document.getElementById("studentClass").value="";
+    document.getElementById("stream").value="";
+    document.querySelector("#marksTable tbody").innerHTML="";
+    document.getElementById("marksheet").innerHTML="";
+    editIndex=null;
+}
+
+function backToWelcome(){
+    document.getElementById("welcomePage").classList.remove("hidden");
+    document.getElementById("marksheetPage").classList.add("hidden");
+    document.getElementById("classBadge").classList.add("hidden");
+}
+
+function proceedToMarksheet(cls=null){
+    if(cls){ selectedClass=cls; }
+    else{ selectedClass=document.getElementById("classSelectWelcome").value; }
+    if(!selectedClass){ alert("Please select a class first!"); return; }
+    document.getElementById("welcomePage").classList.add("hidden");
+    document.getElementById("marksheetPage").classList.remove("hidden");
+    const badge=document.getElementById("classBadge");
+    badge.classList.remove("hidden");
+    badge.innerText="Class: "+selectedClass;
+    document.getElementById("studentClass").value=selectedClass;
+    onStudentClassChange();
+}
+
+function onStudentClassChange(){
+    selectedClass=document.getElementById("studentClass").value;
+}
+
+function fetchStudentResult(){
+    const roll=document.getElementById("rollWelcome").value;
+    const cls=document.getElementById("classSelectWelcome").value;
+    if(!roll||!cls){ alert("Please select class and enter roll!"); return; }
+    const student=savedResults.find(st=>st.roll==roll && st.cls==cls);
+    if(student!==undefined){
+        proceedToMarksheet(cls);
+        editStudent(savedResults.indexOf(student));
+        generateMarksheet();
+    } else{
+        alert("No saved result found for that roll/class!");
+    }
+}
+// ---------------------- JS END ----------------------
+</script>
+
+</body>
+</html>
